@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>داشبورد کارگاه‌های دکتری آموزش و ارتقای سلامت | دانشگاه تربیت مدرس</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- html2pdf برای تبدیل به PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        /* ========== فونت و تنظیمات پایه ========== */
+        @font-face {
+            font-family: 'Vazir';
+            src: url('https://cdn.fontcdn.ir/FontPersian/Vazir/Vazir.eot');
+            src: url('https://cdn.fontcdn.ir/FontPersian/Vazir/Vazir.eot?#iefix') format('embedded-opentype'),
+                 url('https://cdn.fontcdn.ir/FontPersian/Vazir/Vazir.woff2') format('woff2'),
+                 url('https://cdn.fontcdn.ir/FontPersian/Vazir/Vazir.woff') format('woff'),
+                 url('https://cdn.fontcdn.ir/FontPersian/Vazir/Vazir.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Vazir', 'Iran Yekan', 'B Nazanin', Tahoma, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #F8F9FA 0%, #E9ECEF 100%); /* Gray Gradient */
+            color: #212529; /* Dark Gray Text */
+            padding: 25px 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 30px 30px 45px;
+            transition: all 0.3s ease;
+        }
+
+        /* هدر با گرادیان مارون */
+        .dashboard-header {
+            background: linear-gradient(120deg, #800000 0%, #5C0000 100%); /* Maroon Gradient */
+            border-radius: 28px;
+            margin-bottom: 30px;
+            padding: 24px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 12px 30px -8px rgba(128, 0, 0, 0.25);
+        }
+        .title-section h1 {
+            font-size: 1.8rem;
+            color: #FFFFFF;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .title-section p {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .badge-location {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #E0F2F1; /* Light Teal */
+            font-weight: 500;
+        }
+        .info-summary {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(4px);
+            padding: 10px 24px;
+            border-radius: 60px;
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #FFFFFF;
+        }
+        .info-summary span {
+            color: #E0F2F1; /* Light Teal */
+        }
+        .info-summary i {
+            margin-left: 5px;
+            color: #20B2AA; /* Teal Accent */
+        }
+
+        /* نوار زمانبندی */
+        .schedule-bar {
+            background: #FFFFFF;
+            border-right: 6px solid #008080; /* Teal */
+            padding: 16px 22px;
+            margin-bottom: 35px;
+            border-radius: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E9ECEF; /* Gray Border */
+        }
+        .schedule-text {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #5C0000; /* Dark Maroon */
+        }
+        .schedule-dates {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .date-chip {
+            background: #F8F9FA; /* Light Gray */
+            padding: 5px 14px;
+            border-radius: 40px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            font-size: 0.8rem;
+            color: #008080; /* Teal */
+            border: 1px solid #E9ECEF;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .date-chip:hover {
+            background: #E0F2F1; /* Very Light Teal */
+            color: #5C0000;
+            transform: translateY(-2px);
+        }
+
+        /* دکمه‌های ابزارک - پرینت و PDF */
+        .tools-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .tool-btn {
+            background: linear-gradient(120deg, #800000, #5C0000); /* Maroon */
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tool-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(128, 0, 0, 0.3);
+        }
+
+        /* گرید کارت‌ها */
+        .workshops-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 28px;
+            margin: 20px 0 40px;
+        }
+
+        .workshop-card {
+            background: #FFFFFF;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(128, 0, 0, 0.12);
+            transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            cursor: pointer;
+            border: 1px solid #E9ECEF;
+            overflow: hidden;
+            border-top: 6px solid #008080; /* Teal Top Border */
+        }
+        .workshop-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 45px -12px rgba(128, 0, 0, 0.25);
+            border-color: #E0F2F1;
+        }
+        .card-content {
+            padding: 1.6rem;
+        }
+        .card-title {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title i {
+            font-size: 1.7rem;
+            color: #008080; /* Teal Icon */
+            transition: 0.2s;
+        }
+        .workshop-card:hover .card-title i {
+            color: #800000; /* Maroon on Hover */
+        }
+        .instructor-placeholder {
+            background: #F8F9FA;
+            padding: 6px 14px;
+            border-radius: 50px;
+            display: inline-block;
+            font-size: 0.75rem;
+            color: #008080;
+            margin-bottom: 16px;
+            border: 1px solid #E9ECEF;
+        }
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #6C757D; /* Gray Text */
+            border-top: 1px solid #E9ECEF;
+            margin-top: 18px;
+            padding-top: 14px;
+        }
+        .click-hint {
+            font-size: 0.7rem;
+            color: #008080;
+            margin-top: 12px;
+            text-align: left;
+            opacity: 0.7;
+        }
+        .workshop-card:hover .click-hint {
+            opacity: 1;
+            color: #800000;
+        }
+
+        /* مودال */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(33, 37, 41, 0.75);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.25s ease;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-container {
+            background: #FFFFFF;
+            max-width: 750px;
+            width: 90%;
+            max-height: 85vh;
+            border-radius: 44px;
+            overflow-y: auto;
+            direction: rtl;
+            box-shadow: 0 35px 70px -20px rgba(0, 0, 0, 0.4);
+            animation: modalFade 0.3s ease;
+        }
+        @keyframes modalFade {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal-header {
+            background: linear-gradient(125deg, #800000, #008080); /* Maroon to Teal Gradient */
+            padding: 22px 32px;
+            color: white;
+            border-radius: 44px 44px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+        .close-modal {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            font-size: 1.4rem;
+            color: white;
+            cursor: pointer;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .close-modal:hover {
+            background: rgba(255,255,255,0.4);
+            transform: rotate(90deg);
+        }
+        .modal-body {
+            padding: 32px 34px;
+        }
+        .section-detail {
+            margin-bottom: 28px;
+            border-right: 4px solid #008080; /* Teal Border */
+            padding-right: 20px;
+        }
+        .section-detail h3 {
+            font-size: 1.35rem;
+            color: #5C0000; /* Dark Maroon */
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .outcome-box {
+            background: #E0F2F1; /* Very Light Teal */
+            padding: 16px 22px;
+            border-radius: 28px;
+            border-right: 3px solid #008080;
+        }
+        .practical-badge {
+            background: #F8F9FA; /* Light Gray */
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 10px;
+            color: #008080;
+        }
+        hr {
+            margin: 20px 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to left, #E9ECEF, #800000, #E9ECEF);
+        }
+        
+        /* ========== فرم ارزشیابی (انتهای سایت) ========== */
+        .evaluation-section {
+            background: #FFFFFF;
+            border-radius: 32px;
+            margin: 40px 0 30px;
+            padding: 28px 32px;
+            box-shadow: 0 12px 30px -10px rgba(0,0,0,0.06);
+            border: 1px solid #E9ECEF;
+        }
+        .evaluation-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #5C0000;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-right: 4px solid #008080;
+            padding-right: 16px;
+        }
+        .evaluation-form {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .form-group label {
+            font-weight: 600;
+            color: #212529;
+            font-size: 0.9rem;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 12px 16px;
+            border: 1px solid #E9ECEF;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            font-family: 'Vazir', 'Iran Yekan', 'B Nazanin', Tahoma, sans-serif;
+            background: #F8F9FA;
+            transition: all 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #800000;
+            box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.1);
+        }
+        .rating-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .rating-option {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .rating-option input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #008080; /* Teal Radio Buttons */
+        }
+        .submit-btn {
+            background: linear-gradient(120deg, #800000, #5C0000);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: fit-content;
+            align-self: center;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(128, 0, 0, 0.3);
+        }
+        .success-message {
+            background: #E0F2F1;
+            border-right: 4px solid #008080;
+            padding: 12px 20px;
+            border-radius: 28px;
+            color: #006666; /* Dark Teal */
+            font-size: 0.9rem;
+            text-align: center;
+            display: none;
+        }
+        .success-message.show {
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.75rem;
+            color: #6C757D;
+            border-top: 1px solid #E9ECEF;
+            padding-top: 22px;
+        }
+        @media (max-width: 700px) {
+            .dashboard-container { padding: 18px; }
+            .card-title { font-size: 1.2rem; }
+            .modal-body { padding: 20px; }
+            .dashboard-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+        }
+        .workshop-card .card-content div[style*="font-size:0.85rem"] {
+            color: #008080 !important;
+            font-weight: 500;
+        }
+        .modal-body div[style*="background: #E0F2F1"] {
+            background: #E0F2F1 !important;
+            border-right: 3px solid #008080 !important;
+            border-radius: 28px !important;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container" id="dashboardContent">
+    <div class="tools-bar">
+        <button class="tool-btn" id="printBtn"><i class="fas fa-print"></i> پرینت صفحه</button>
+        <button class="tool-btn" id="pdfBtn"><i class="fas fa-file-pdf"></i> دریافت PDF</button>
+    </div>
+
+    <div class="dashboard-header">
+        <div class="title-section">
+            <h1><i class="fas fa-chalkboard-user"></i> کارگاه‌های تخصصی دکتری</h1>
+            <p>دانشجویان دکتری آموزش بهداشت و ارتقای سلامت - دانشکده علوم پزشکی دانشگاه تربیت مدرس</p>
+            <div class="badge-location"><i class="fas fa-location-dot"></i> محل برگزاری: سالن شورای دانشکده | <i class="far fa-calendar-alt"></i> حضوری - چهارشنبه‌ها از مهرماه</div>
+        </div>
+        <div class="info-summary">
+            <span><i class="fas fa-clock"></i> ۶ کارگاه فشرده (هر کارگاه ۲ روزه – ۹ تا ۱۶)</span>
+            <span><i class="fas fa-dumbbell"></i> تمرین عملی در هر جلسه</span>
+            <span><i class="fas fa-chalkboard"></i> مدرس: سرکار خانم/ آقای دکتر ....</span>
+        </div>
+    </div>
+
+    <!-- برنامه ریزی بر اساس ترتیب اعلام شده -->
+    <div class="schedule-bar">
+        <div class="schedule-text"><i class="fas fa-calendar-week"></i> برنامه‌ریزی کارگاه‌ها (چهارشنبه و پنج‌شنبه، سال ۱۴۰۵)</div>
+        <div class="schedule-dates">
+            <span class="date-chip">چهارشنبه ۱ مهر + پنج‌شنبه ۲ مهر</span>
+            <span class="date-chip">چهارشنبه ۱۵ مهر + پنج‌شنبه ۱۶ مهر</span>
+            <span class="date-chip">چهارشنبه ۲۹ مهر + پنج‌شنبه ۳۰ مهر</span>
+            <span class="date-chip">چهارشنبه ۶ آبان + پنج‌شنبه ۷ آبان</span>
+            <span class="date-chip">چهارشنبه ۴ آذر + پنج‌شنبه ۵ آذر</span>
+            <span class="date-chip">چهارشنبه ۱۸ آذر + پنج‌شنبه ۱۹ آذر</span>
+        </div>
+    </div>
+
+    <div class="workshops-grid" id="workshopsGrid"></div>
+
+    <!-- فرم ارزشیابی جامع (انتهای سایت) -->
+    <div class="evaluation-section">
+        <div class="evaluation-title">
+            <i class="fas fa-star" style="color:#008080;"></i>
+            فرم ارزشیابی جامع کارگاه‌های آموزشی
+        </div>
+        <div class="evaluation-form" id="evaluationForm">
+            <div class="form-group">
+                <label>نام و نام خانوادگی</label>
+                <input type="text" id="studentName" placeholder="نام خود را وارد کنید">
+            </div>
+            <div class="form-group">
+                <label>انتخاب کارگاه</label>
+                <select id="workshopSelect">
+                    <option value="روش‌های پژوهش کیفی">روش‌های پژوهش کیفی (۱ و ۲ مهر)</option>
+                    <option value="تحلیل داده‌های کیفی">تحلیل داده‌های کیفی (۱۵ و ۱۶ مهر)</option>
+                    <option value="مرور نظام‌مند">مرور نظام‌مند (۲۹ و ۳۰ مهر)</option>
+                    <option value="اخلاق در ارتقای سلامت">اخلاق در ارتقای سلامت (۶ و ۷ آبان)</option>
+                    <option value="تحلیل مسیر">تحلیل مسیر (۴ و ۵ آذر)</option>
+                    <option value="کارآفرینی در آموزش بهداشت">کارآفرینی در آموزش بهداشت (۱۸ و ۱۹ آذر)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>1. میزان تطابق محتوای کارگاه با سرفصل‌های اعلام شده</label>
+                <div class="rating-group">
+                    <label class="rating-option"><input type="radio" name="q1" value="1"> ۱ - خیلی کم</label>
+                    <label class="rating-option"><input type="radio" name="q1" value="2"> ۲ - کم</label>
+                    <label class="rating-option"><input type="radio" name="q1" value="3"> ۳ - متوسط</label>
+                    <label class="rating-option"><input type="radio" name="q1" value="4"> ۴ - خوب</label>
+                    <label class="rating-option"><input type="radio" name="q1" value="5"> ۵ - عالی</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>2. روش تدریس اساتید و مهارت‌های ارتباطی ایشان</label>
+                <div class="rating-group">
+                    <label class="rating-option"><input type="radio" name="q2" value="1"> ۱</label>
+                    <label class="rating-option"><input type="radio" name="q2" value="2"> ۲</label>
+                    <label class="rating-option"><input type="radio" name="q2" value="3"> ۳</label>
+                    <label class="rating-option"><input type="radio" name="q2" value="4"> ۴</label>
+                    <label class="rating-option"><input type="radio" name="q2" value="5"> ۵</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>3. کیفیت محتوای ارائه شده و به‌روز بودن مطالب</label>
+                <div class="rating-group">
+                    <label class="rating-option"><input type="radio" name="q3" value="1"> ۱</label>
+                    <label class="rating-option"><input type="radio" name="q3" value="2"> ۲</label>
+                    <label class="rating-option"><input type="radio" name="q3" value="3"> ۳</label>
+                    <label class="rating-option"><input type="radio" name="q3" value="4"> ۴</label>
+                    <label class="rating-option"><input type="radio" name="q3" value="5"> ۵</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>4. نحوه برگزاری، امکانات و مدیریت زمان کارگاه</label>
+                <div class="rating-group">
+                    <label class="rating-option"><input type="radio" name="q4" value="1"> ۱</label>
+                    <label class="rating-option"><input type="radio" name="q4" value="2"> ۲</label>
+                    <label class="rating-option"><input type="radio" name="q4" value="3"> ۳</label>
+                    <label class="rating-option"><input type="radio" name="q4" value="4"> ۴</label>
+                    <label class="rating-option"><input type="radio" name="q4" value="5"> ۵</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>5. میزان کاربردی بودن تمرینات عملی برای نیازهای حرفه‌ای</label>
+                <div class="rating-group">
+                    <label class="rating-option"><input type="radio" name="q5" value="1"> ۱</label>
+                    <label class="rating-option"><input type="radio" name="q5" value="2"> ۲</label>
+                    <label class="rating-option"><input type="radio" name="q5" value="3"> ۳</label>
+                    <label class="rating-option"><input type="radio" name="q5" value="4"> ۴</label>
+                    <label class="rating-option"><input type="radio" name="q5" value="5"> ۵</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>نظرات و پیشنهادات تکمیلی شما</label>
+                <textarea rows="3" id="comments" placeholder="نظرات خود را بنویسید..."></textarea>
+            </div>
+            <button class="submit-btn" id="submitEvalBtn"><i class="fas fa-paper-plane"></i> ارسال ارزشیابی</button>
+            <div id="successMessage" class="success-message">✅ ارزشیابی شما با موفقیت ثبت شد. سپاسگزاریم!</div>
+        </div>
+    </div>
+
+    <footer>
+        <i class="fas fa-users"></i> کارگاه‌های تخصصی همراه با تمرینات عملی گروهی | هر کارگاه ۱۶ ساعت (دو روز ۸ ساعته) | <i class="fas fa-phone-alt"></i> گروه آموزش بهداشت و ارتقای سلامت
+    </footer>
+</div>
+
+<div id="workshopModal" class="modal-overlay">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 id="modalTitle">عنوان کارگاه</h2>
+            <button class="close-modal" id="closeModalBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ===================== داده‌ها با ترتیب جدید =====================
+    const workshopsData = [
+        { id:1, title:"روش‌های پژوهش کیفی", icon:"fas fa-book-open", instructors:"دکتر فضل‌الله احمدی و دکتر فاطمه زارعی", dateIndex:0,
+          objectives:["آشنایی با پارادایم‌ها و رویکردهای پژوهش کیفی در ارتقای سلامت","توانایی طراحی مطالعه کیفی متناسب با مسائل آموزش بهداشت","شناخت روش‌های نمونه‌گیری، مصاحبه، مشاهده و گروه‌های متمرکز","ارزیابی اعتبار و قابلیت اعتماد (Trustworthiness) در مطالعات کیفی"],
+          syllabus:["مفاهیم بنیادین پژوهش کیفی و تفاوت با کمی","روش‌های پدیدارشناسی، نظریه زمینه‌ای، قوم‌نگاری","تدوین پروپوزال کیفی و سوالات پژوهشی","تکنیک‌های جمع‌آوری داده‌ها (مصاحبه عمیق، مشاهده مشارکتی)","تحلیل مقدماتی داده‌ها و کدگذاری باز","ارائه مثال‌های کاربردی در حوزه ارتقای سلامت"],
+          outcome:"شرکت‌کنندگان قادر خواهند بود یک طرح پژوهش کیفی معتبر در حیطه آموزش و ارتقای سلامت تدوین کرده و روش‌های گردآوری داده را به‌کار گیرند.",
+          practical:"تمرین عملی: طراحی یک سوال کیفی، اجرای شبیه‌سازی مصاحبه و پیاده‌سازی کدگذاری اولیه در گروه‌های کوچک." },
+        { id:2, title:"تحلیل داده‌های کیفی", icon:"fas fa-chart-line", instructors:"دکتر فضل‌الله احمدی و دکتر فاطمه زارعی", dateIndex:1,
+          objectives:["تسلط بر مراحل تحلیل داده‌های کیفی از کدگذاری تا نظریه‌پردازی","آشنایی با روش تحلیل تماتیک و تحلیل محتوا","کاربرد نرم‌افزارهای تحلیل کیفی (MAXQDA یا NVivo)","ارتقای مهارت استخراج مضامین و مدل‌سازی"],
+          syllabus:["تفاوت روش‌های تحلیل تماتیک، تحلیل محتوای کیفی و روش گراندد تئوری","فرایند کدگذاری باز، محوری و انتخابی","گسترش شبکه مضامین و نگاشت مفهومی","ارزیابی استحکام تحلیلها (بازبینی توسط همکاران، ممیزی)","گزارش‌نویسی و ارائه یافته‌های کیفی برای مجلات معتبر","معرفی نرم‌افزارهای رایگان و تجاری تحلیل کیفی"],
+          outcome:"قادر خواهند بود داده‌های کیفی حاصل از مصاحبه و گروه‌های متمرکز را کدگذاری، تحلیل و مدل مفهومی استخراج نمایند.",
+          practical:"تمرین عملی: کدگذاری یک متن مصاحبه واقعی (سناریوی آموزش بهداشت) و استخراج تم‌های اصلی با راهنمایی مدرس." },
+        { id:3, title:"مرور نظام‌مند", icon:"fas fa-search", instructors:"دکتر حسن شهبازی", dateIndex:2,
+          objectives:["آشنایی با اصول و گام‌های مرور نظام‌مند و متاآنالیز","توانایی تدوین پروتکل بر اساس راهنمای PRISMA","طراحی استراتژی جستجو در پایگاه‌های داده معتبر","ارزیابی کیفیت مقالات و سنتز یافته‌ها"],
+          syllabus:["مرور نظام‌مند در آموزش و ارتقای سلامت: کاربردها","فرمولاسیون سوال PICO/PECO","جستجوی نظام‌مند، غربالگری و مدیریت منابع با نرم‌افزار","ارزیابی خطر سوگیری (Risk of Bias) با ابزارهای Cochrane","ترکیب یافته‌ها: مرور روایتی و آشنایی با متاآنالیز","نگارش مقاله مروری و چک لیست PRISMA"],
+          outcome:"توانایی طراحی و اجرای پروتکل مرور نظام‌مند، جستجوی ساختاریافته و تحلیل یافته‌های مرتبط با مداخلات ارتقای سلامت.",
+          practical:"تمرین عملی: فرموله‌سازی یک سوال مروری، طراحی استراتژی جستجو، و ارزیابی انتقادی یک مقاله با چک لیست CASP." },
+        { id:4, title:"اخلاق در ارتقای سلامت", icon:"fas fa-hand-holding-heart", instructors:"دکتر صدیقه سادات طوافیان و دکتر فرخنده امین شکروی", dateIndex:3,
+          objectives:["شناخت اصول اخلاقی در پژوهش‌های سلامت و مداخلات اجتماعی","رعایت رضایت آگاهانه، محرمانگی و عدالت در برنامه‌های ارتقای سلامت","بررسی موارد چالش‌برانگیز اخلاقی در کار با جوامع آسیب‌پذیر","آشنایی با فرایند اخذ کد اخلاق و کمیته‌های IRB"],
+          syllabus:["مبانی فلسفی اخلاق: اتونومی، سودرسانی، عدم ضرر، عدالت","اخلاق در مداخلات اجتماع‌محور و ارتقای سلامت","مستندسازی رضایت آگاهانه و حفظ حریم خصوصی داده‌ها","اخلاق در انتشار نتایج و تضاد منافع","بررسی کدهای اخلاقی بین‌المللی (هلسینکی، بلومونت)","مطالعات موردی در حیطه سلامت جنسی، اعتیاد و بیماری‌های مزمن"],
+          outcome:"توانایی تحلیل معضلات اخلاقی در پروژه‌های ارتقای سلامت و تدوین فرم رضایت آگاهانه متناسب با فرهنگ ایرانی–اسلامی.",
+          practical:"تمرین عملی: نگارش برگه رضایت آگاهانه برای یک مطالعه فرضی در دانشکده، و تحلیل یک سناریوی اخلاقی به صورت گروهی." },
+        { id:5, title:"تحلیل مسیر (Path Analysis)", icon:"fas fa-project-diagram", instructors:"دکتر محمود طاووسی و دکتر علی‌اصغر حایری", dateIndex:4,
+          objectives:["آشنایی با مدل‌سازی معادلات ساختاری و تحلیل مسیر","توانایی ترسیم نمودارهای مسیر و برازش مدل","تفسیر ضرایب مستقیم و غیرمستقیم، میانجی‌گری","کاربرد نرم‌افزارهای AMOS، LISREL یا بسته lavaan در R"],
+          syllabus:["مروری بر رگرسیون چندگانه و مفاهیم علیت در علوم سلامت","مبانی مدل‌سازی مسیر: متغیرهای مکنون و مشاهده شده","گام‌های تحلیل مسیر: شناسایی، برآورد، ارزیابی برازش","شاخص‌های برازش (CFI, RMSEA, SRMR) و بهبود مدل","تحلیل میانجیگری و تعدیل‌گری (Sobel test, bootstrap)","کاربرد در پژوهش‌های آموزش بهداشت و رفتار سلامت"],
+          outcome:"شرکت‌کنندگان قادر خواهند بود مدل‌های مسیر را برای داده‌های مقطعی خود پیاده‌سازی، برازش و نتایج را به صورت علمی گزارش کنند.",
+          practical:"تمرین عملی: تحلیل یک دیتاست واقعی در حوزه سلامت با نرم‌افزار R (lavaan) یا AMOS توسط تیم‌های کوچک و تفسیر خروجی." },
+        { id:6, title:"کارآفرینی در آموزش بهداشت و ارتقای سلامت", icon:"fas fa-chalkboard-user", instructors:"دکتر نسرین روزبهانی و دکتر فضل‌الله غفرانی‌پور", dateIndex:5,
+          objectives:["شناخت فرصت‌های کارآفرینی و نوآوری اجتماعی در نظام سلامت","طراحی و ارزشیابی ایده‌های کسب‌وکار با رویکرد ارتقای سلامت","آشنایی با مدل‌های بیزینس و منابع تامین مالی","تبدیل یافته‌های پژوهشی به محصول/خدمت قابل عرضه"],
+          syllabus:["مبانی کارآفرینی در حوزه سلامت عمومی و آموزش بهداشت","شناسایی نیازها و ایده‌پردازی بر اساس شاخص‌های سلامت","ارائه مدل کسب‌وکار (Business Model Canvas) برای طرح‌های ارتقای سلامت","بازاریابی اجتماعی، برندینگ و مذاکره با ذی‌نفعان","منابع مالی: استارتاپ‌های سلامت، شتاب‌دهنده‌ها و گرنت‌های اجتماعی","مطالعات موردی از کارآفرینی موفق در حوزه سلامت دیجیتال و آموزش"],
+          outcome:"توانایی تدوین یک طرح کسب‌وکار اولیه برای ایده‌های نوآورانه در حوزه آموزش بهداشت و ارتقای سلامت.",
+          practical:"تمرین عملی: طراحی یک بوم مدل کسب‌وکار برای ایده گروهی و ارائه آن در قالب پیچ (pitch) کوتاه." }
+    ];
+
+    const workshopDates = [
+        "چهارشنبه ۱ مهر و پنج‌شنبه ۲ مهر ۱۴۰۵ (ساعت ۹ تا ۱۶)",
+        "چهارشنبه ۱۵ مهر و پنج‌شنبه ۱۶ مهر ۱۴۰۵ (ساعت ۹ تا ۱۶)",
+        "چهارشنبه ۲۹ مهر و پنج‌شنبه ۳۰ مهر ۱۴۰۵ (ساعت ۹ تا ۱۶)",
+        "چهارشنبه ۶ آبان و پنج‌شنبه ۷ آبان ۱۴۰۵ (ساعت ۹ تا ۱۶)",
+        "چهارشنبه ۴ آذر و پنج‌شنبه ۵ آذر ۱۴۰۵ (ساعت ۹ تا ۱۶)",
+        "چهارشنبه ۱۸ آذر و پنج‌شنبه ۱۹ آذر ۱۴۰۵ (ساعت ۹ تا ۱۶)"
+    ];
+
+    const gridContainer = document.getElementById("workshopsGrid");
+    function renderCards() {
+        gridContainer.innerHTML = "";
+        workshopsData.forEach((ws, idx) => {
+            const card = document.createElement("div");
+            card.className = "workshop-card";
+            card.setAttribute("data-idx", idx);
+            card.innerHTML = `
+                <div class="card-content">
+                    <div class="card-title"><i class="${ws.icon}"></i> ${ws.title}</div>
+                    <div class="instructor-placeholder"><i class="fas fa-user-graduate"></i> مدرس: ${ws.instructors}</div>
+                    <div style="font-size:0.85rem; color:#008080;"><i class="far fa-calendar-alt"></i> ${workshopDates[ws.dateIndex]}</div>
+                    <div class="card-meta"><span><i class="fas fa-clock"></i> ۲ روز (۱۶ ساعت)</span><span><i class="fas fa-dumbbell"></i> تمرین عملی دارد</span><span><i class="fas fa-location-dot"></i> سالن شورا</span></div>
+                    <div class="click-hint"><i class="fas fa-mouse-pointer"></i> کلیک کنید برای مشاهده اهداف و سرفصل‌ها</div>
+                </div>`;
+            card.addEventListener("click", () => openModal(idx));
+            gridContainer.appendChild(card);
+        });
+    }
+
+    const modalOverlay = document.getElementById("workshopModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBodyDiv = document.getElementById("modalBody");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    function openModal(index) {
+        if (index === undefined || index === null) return;
+        const ws = workshopsData[index];
+        if (!ws) return;
+        const dateInfo = workshopDates[ws.dateIndex];
+        const objectivesHtml = `<ul>${ws.objectives.map(obj => `<li><i class="fas fa-check-circle" style="color:#008080;"></i> ${obj}</li>`).join('')}</ul>`;
+        const syllabusHtml = `<ul>${ws.syllabus.map(syl => `<li><i class="fas fa-pen-alt" style="color:#800000;"></i> ${syl}</li>`).join('')}</ul>`;
+        modalBodyDiv.innerHTML = `
+            <div style="background: #E0F2F1; padding: 8px 14px; border-radius: 28px; margin-bottom: 20px;"><i class="far fa-calendar-check"></i> زمان برگزاری (حضوری): ${dateInfo} | مکان: سالن شورای دانشکده علوم پزشکی</div>
+            <div class="section-detail"><h3><i class="fas fa-bullseye"></i> اهداف کارگاه</h3>${objectivesHtml}</div>
+            <div class="section-detail"><h3><i class="fas fa-list-ul"></i> سرفصل‌های آموزشی</h3>${syllabusHtml}</div>
+            <div class="section-detail"><h3><i class="fas fa-chalkboard-user"></i> دستاورد مورد انتظار</h3><div class="outcome-box"><i class="fas fa-gem"></i> <strong>آنچه انتظار می‌رود این کارگاه در اختیار مخاطب قرار دهد:</strong><br>${ws.outcome}</div></div>
+            <div class="section-detail"><h3><i class="fas fa-laptop-code"></i> بخش عملی</h3><div class="practical-badge"><i class="fas fa-hands-helping"></i> تمرین عملی کارگاه: ${ws.practical}</div></div>
+            <hr><div style="font-size:0.85rem; text-align:center;"><i class="fas fa-id-card"></i> مدرس کارگاه: ${ws.instructors} &nbsp;|&nbsp;<i class="fas fa-clock"></i> حضور اجباری - همراه با ارائه گواهی معتبر</div>`;
+        modalTitle.innerText = ws.title;
+        modalOverlay.classList.add("active");
+    }
+    function closeModal() { modalOverlay.classList.remove("active"); }
+    closeModalBtn.addEventListener("click", closeModal);
+    modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) closeModal(); });
+
+    // فرم ارزشیابی 5 سوالی
+    document.getElementById("submitEvalBtn").addEventListener("click", function() {
+        const name = document.getElementById("studentName").value.trim();
+        if (!name) { alert("لطفاً نام خود را وارد کنید"); return; }
+        const q1 = document.querySelector('input[name="q1"]:checked');
+        const q2 = document.querySelector('input[name="q2"]:checked');
+        const q3 = document.querySelector('input[name="q3"]:checked');
+        const q4 = document.querySelector('input[name="q4"]:checked');
+        const q5 = document.querySelector('input[name="q5"]:checked');
+        if (!q1 || !q2 || !q3 || !q4 || !q5) { alert("لطفاً به همه سوالات امتیاز دهید"); return; }
+        const successMsg = document.getElementById("successMessage");
+        successMsg.classList.add("show");
+        setTimeout(() => successMsg.classList.remove("show"), 3000);
+        document.getElementById("studentName").value = "";
+        document.getElementById("comments").value = "";
+        document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    });
+
+    // پرینت و PDF
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("pdfBtn").addEventListener("click", () => {
+        const element = document.getElementById("dashboardContent");
+        html2pdf().set({ margin: 0.5, filename: 'workshops_dashboard.pdf', html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } }).from(element).save();
+    });
+
+    renderCards();
+</script>
+</body>
+</html>
